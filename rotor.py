@@ -33,8 +33,9 @@ class Rotor:
                 self.right = self.right[25] + self.right[:25]
 
     def rotate_to_letter(self, letter):
-        n = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".find(letter)
-        self.rotate(n)
+        n = self.left.find(letter.upper())
+        if n != -1:
+            self.rotate(n)
 
     def set_ring(self, n):
         # rotate the rotor backwards

@@ -46,7 +46,7 @@ def draw(enigma, path, screen, width, height, margin, gap, font):
 
     # add names
     names = ['Reflector', 'Left', 'Middle', 'Right', 'Plugboard', 'Keyboard']
-    y = margin['top']*0.8
+    y = margin['top']*0.72
     for i in range(6):
         x = margin['left'] + w/2 + i*(w+gap)
         title = font.render(names[i], True, 'white')

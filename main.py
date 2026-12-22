@@ -1,3 +1,4 @@
+import asyncio
 import pygame
 
 from keyboard import Keyboard
@@ -422,72 +423,85 @@ def handle_dropdown_click(pos):
     return False
 
 
-animating = True
-while animating:
-    SCREEN.fill("#161616")
+async def main():
+    global INPUT, OUTPUT, PATH, rotors_locked, plugboard_notice
+    global msg_scroll_x, msg_dragging, msg_auto_scroll
 
-    draw_message_bar(SCREEN)
+    clock = pygame.time.Clock()
+    animating = True
+    while animating:
+        SCREEN.fill("#161616")
 
-    draw(ENIGMA, PATH, SCREEN, WIDTH, HEIGHT, MARGIN, GAP, BOLD)
+        draw_message_bar(SCREEN)
 
-    draw_dropdowns(SCREEN)
-    draw_rotor_key_badge(SCREEN)
-    draw_plugboard_controls(SCREEN)
-    draw_reset_button(SCREEN)
+        draw(ENIGMA, PATH, SCREEN, WIDTH, HEIGHT, MARGIN, GAP, BOLD)
 
-    pygame.display.flip()
+        draw_dropdowns(SCREEN)
+        draw_rotor_key_badge(SCREEN)
+        draw_plugboard_controls(SCREEN)
+        draw_reset_button(SCREEN)
 
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            animating = False
-        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            if get_reset_button_rect().collidepoint(event.pos):
-                reset_machine()
-            elif not handle_message_scroll_down(event.pos) and not rotors_locked:
-                if not handle_dropdown_click(event.pos):
-                    handle_plugboard_click(event.pos)
-        elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
-            msg_dragging = False
-        elif event.type == pygame.MOUSEMOTION:
-            if msg_dragging:
-                thumb_rect = get_message_thumb_rect()
-                if thumb_rect:
-                    update_scroll_from_thumb_x(event.pos[0] - msg_drag_offset, thumb_rect.width)
-                else:
-                    msg_dragging = False
-        elif event.type == pygame.MOUSEWHEEL:
-            if msg_max_scroll > 0 and msg_box_rect.collidepoint(pygame.mouse.get_pos()):
-                delta = (-event.y + event.x) * 45
-                msg_scroll_x = max(0, min(msg_scroll_x + delta, msg_max_scroll))
-        elif event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_DOWN:
-                if rotors_locked:
-                    continue
-                ROT2.rotate()
-            elif event.key == pygame.K_LEFT:
-                if rotors_locked:
-                    continue
-                ROT1.rotate()
-            elif event.key == pygame.K_RIGHT:
-                if rotors_locked:
-                    continue
-                ROT3.rotate()
-            elif event.key == pygame.K_SPACE:
-                INPUT += " "
-                OUTPUT += " "
-                msg_auto_scroll = True
-                PB.selected_letter = None
-                plugboard_notice = ""
-                rotors_locked = True
-            elif event.key in all_keys_filtered:
-                continue
-            elif not (event.mod & (pygame.KMOD_CTRL | pygame.KMOD_ALT | pygame.KMOD_META)):
-                letter = event.unicode.upper()
-                if len(letter) == 1 and "A" <= letter <= "Z":
-                    INPUT += letter
-                    cipher, PATH = ENIGMA.encipher(letter)
-                    OUTPUT += cipher
+        pygame.display.flip()
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                animating = False
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                if get_reset_button_rect().collidepoint(event.pos):
+                    reset_machine()
+                elif not handle_message_scroll_down(event.pos) and not rotors_locked:
+                    if not handle_dropdown_click(event.pos):
+                        handle_plugboard_click(event.pos)
+            elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+                msg_dragging = False
+            elif event.type == pygame.MOUSEMOTION:
+                if msg_dragging:
+                    thumb_rect = get_message_thumb_rect()
+                    if thumb_rect:
+                        update_scroll_from_thumb_x(event.pos[0] - msg_drag_offset, thumb_rect.width)
+                    else:
+                        msg_dragging = False
+            elif event.type == pygame.MOUSEWHEEL:
+                if msg_max_scroll > 0 and msg_box_rect.collidepoint(pygame.mouse.get_pos()):
+                    delta = (-event.y + event.x) * 45
+                    msg_scroll_x = max(0, min(msg_scroll_x + delta, msg_max_scroll))
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_DOWN:
+                    if rotors_locked:
+                        continue
+                    ROT2.rotate()
+                elif event.key == pygame.K_LEFT:
+                    if rotors_locked:
+                        continue
+                    ROT1.rotate()
+                elif event.key == pygame.K_RIGHT:
+                    if rotors_locked:
+                        continue
+                    ROT3.rotate()
+                elif event.key == pygame.K_SPACE:
+                    INPUT += " "
+                    OUTPUT += " "
                     msg_auto_scroll = True
                     PB.selected_letter = None
                     plugboard_notice = ""
                     rotors_locked = True
+                elif event.key in all_keys_filtered:
+                    continue
+                elif not (event.mod & (pygame.KMOD_CTRL | pygame.KMOD_ALT | pygame.KMOD_META)):
+                    letter = event.unicode.upper()
+                    if len(letter) == 1 and "A" <= letter <= "Z":
+                        INPUT += letter
+                        cipher, PATH = ENIGMA.encipher(letter)
+                        OUTPUT += cipher
+                        msg_auto_scroll = True
+                        PB.selected_letter = None
+                        plugboard_notice = ""
+                        rotors_locked = True
+
+        clock.tick(60)
+        await asyncio.sleep(0)
+
+    pygame.quit()
+
+
+asyncio.run(main())

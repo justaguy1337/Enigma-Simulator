@@ -64,7 +64,7 @@ An interactive Python and Pygame simulation of the WWII Enigma cipher machine wi
 | Control | Action |
 | :--- | :--- |
 | **Bottom-left dropdowns** | Select the **Reflector** (`A`, `B`, `C`) and **Left / Middle / Right Rotors** (`I`–`V`) |
-| **`Left` / `Down` / `Right` Arrow** | Step the Left, Middle, or Right rotor to set the starting key (shown in `Key: XXX`, default `AAA`) |
+| **Rotor `▲` / `▼` arrow buttons** | Click the arrow buttons above the Left, Middle, or Right rotor to step it forward or backward (shown in `Key: XXX`, default `AAA`) |
 | **Click letters in Plugboard** | Click two unpaired letters to connect a cable (up to **10** pairs); click the same letter again to cancel, or click any paired letter to unplug it |
 | **`Clear` button** | Remove all active plugboard pairs |
 | **`Reset` button** | Clear the current message, unlock all controls, and reset the rotors back to `AAA` (preserving your plugboard pairs) |

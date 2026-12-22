@@ -172,12 +172,65 @@ def handle_message_scroll_down(pos):
     return False
 
 
-def get_plugboard_bounds():
+def get_component_bounds(index):
     w = (WIDTH - MARGIN['left'] - MARGIN['right'] - 5 * GAP) / 6
     h = HEIGHT - MARGIN['top'] - MARGIN['bottom']
-    x = MARGIN['left'] + 4 * (w + GAP)
+    x = MARGIN['left'] + index * (w + GAP)
     y = MARGIN['top']
     return x, y, w, h
+
+
+def get_plugboard_bounds():
+    return get_component_bounds(4)
+
+
+def get_rotor_spin_buttons():
+    btn_w, btn_h = 34, 24
+    btn_gap = 8
+    total_w = btn_w * 2 + btn_gap
+    btn_y = MARGIN['top'] - 32
+    buttons = []
+    for index, rotor in ((1, ROT1), (2, ROT2), (3, ROT3)):
+        col_x, _, col_w, _ = get_component_bounds(index)
+        start_x = int(col_x + (col_w - total_w) / 2)
+        up_rect = pygame.Rect(start_x, btn_y, btn_w, btn_h)
+        down_rect = pygame.Rect(start_x + btn_w + btn_gap, btn_y, btn_w, btn_h)
+        buttons.append((rotor, up_rect, down_rect))
+    return buttons
+
+
+def draw_rotor_spin_buttons(screen):
+    mouse_pos = pygame.mouse.get_pos()
+    for _, up_rect, down_rect in get_rotor_spin_buttons():
+        for rect, is_up in ((up_rect, True), (down_rect, False)):
+            if rotors_locked:
+                bg, border, icon_color = "#1c1e22", "#33363f", "#555a66"
+            else:
+                hovered = rect.collidepoint(mouse_pos)
+                bg = "#353840" if hovered else "#26282e"
+                border = "#d1d5db" if hovered else "#5a5f6b"
+                icon_color = "#ffffff" if hovered else "#d1d5db"
+
+            pygame.draw.rect(screen, bg, rect, border_radius=6)
+            pygame.draw.rect(screen, border, rect, width=1, border_radius=6)
+
+            cx, cy = rect.center
+            if is_up:
+                points = [(cx, cy - 5), (cx - 6, cy + 4), (cx + 6, cy + 4)]
+            else:
+                points = [(cx, cy + 5), (cx - 6, cy - 4), (cx + 6, cy - 4)]
+            pygame.draw.polygon(screen, icon_color, points)
+
+
+def handle_rotor_spin_click(pos):
+    for rotor, up_rect, down_rect in get_rotor_spin_buttons():
+        if up_rect.collidepoint(pos):
+            rotor.rotate(forward=True)
+            return True
+        if down_rect.collidepoint(pos):
+            rotor.rotate(forward=False)
+            return True
+    return False
 
 
 def get_clear_plugboard_rect():
@@ -437,6 +490,7 @@ async def main():
         draw(ENIGMA, PATH, SCREEN, WIDTH, HEIGHT, MARGIN, GAP, BOLD)
 
         draw_dropdowns(SCREEN)
+        draw_rotor_spin_buttons(SCREEN)
         draw_rotor_key_badge(SCREEN)
         draw_plugboard_controls(SCREEN)
         draw_reset_button(SCREEN)
@@ -451,7 +505,8 @@ async def main():
                     reset_machine()
                 elif not handle_message_scroll_down(event.pos) and not rotors_locked:
                     if not handle_dropdown_click(event.pos):
-                        handle_plugboard_click(event.pos)
+                        if not handle_rotor_spin_click(event.pos):
+                            handle_plugboard_click(event.pos)
             elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
                 msg_dragging = False
             elif event.type == pygame.MOUSEMOTION:
@@ -466,19 +521,7 @@ async def main():
                     delta = (-event.y + event.x) * 45
                     msg_scroll_x = max(0, min(msg_scroll_x + delta, msg_max_scroll))
             elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_DOWN:
-                    if rotors_locked:
-                        continue
-                    ROT2.rotate()
-                elif event.key == pygame.K_LEFT:
-                    if rotors_locked:
-                        continue
-                    ROT1.rotate()
-                elif event.key == pygame.K_RIGHT:
-                    if rotors_locked:
-                        continue
-                    ROT3.rotate()
-                elif event.key == pygame.K_SPACE:
+                if event.key == pygame.K_SPACE:
                     INPUT += " "
                     OUTPUT += " "
                     msg_auto_scroll = True

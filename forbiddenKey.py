@@ -103,5 +103,8 @@ all_keys_filtered = [
     pygame.K_MENU,
     pygame.K_POWER,
     pygame.K_EURO,
-    pygame.K_UP
+    pygame.K_UP,
+    pygame.K_DOWN,
+    pygame.K_LEFT,
+    pygame.K_RIGHT
 ]

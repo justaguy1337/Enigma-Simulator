@@ -42,6 +42,21 @@ An interactive Python and Pygame simulation of the WWII Enigma cipher machine wi
 
 ---
 
+## Web Deployment (Pygbag / GitHub Pages)
+
+`main.py` uses an `asyncio` event loop so it runs both natively on desktop and in the browser via **Pygbag** (WebAssembly).
+
+- **Test in browser locally** (stages `.py` files into `web_src/` so `venv/` is not bundled):
+  ```bash
+  pip install pygbag --upgrade
+  mkdir -p web_src && cp *.py web_src/
+  pygbag web_src
+  ```
+  Then open `http://localhost:8000`.
+- **GitHub Pages (automated):** [.github/workflows/deploy-web.yml](.github/workflows/deploy-web.yml) automatically builds and deploys the web bundle whenever changes land on `main` (enable **Settings → Pages → Source: GitHub Actions** once in your repository settings).
+
+---
+
 ## Controls & Usage
 
 ### 1. Configure the Machine (before typing)
@@ -69,7 +84,10 @@ An interactive Python and Pygame simulation of the WWII Enigma cipher machine wi
 
 ```text
 Enigma-Simulator/
-├── main.py          # Pygame event loop, UI controls, dropdowns, plugboard, reset & message-bar interaction
+├── .github/
+│   └── workflows/
+│       └── deploy-web.yml  # GitHub Actions workflow to build & deploy via Pygbag
+├── main.py          # Async Pygame event loop, UI controls, dropdowns, plugboard, reset & message-bar interaction
 ├── enigma.py        # Core Enigma machine logic, rotor double-stepping, and full signal path
 ├── rotor.py         # Rotor wiring, stepping, ring settings, and column rendering
 ├── reflector.py     # Reflector wiring and rendering
